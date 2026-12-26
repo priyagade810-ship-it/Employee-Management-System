@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import net.javaguides.springboot.exception.ResourceNotFoundException;
 import net.javaguides.springboot.model.Employee;
 import net.javaguides.springboot.repository.EmployeeRepository;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -32,7 +33,15 @@ public class EmployeeController {
 	@GetMapping("/employees")
 	public List<Employee> getAllEmployees(){
 		return employeeRepository.findAll();
-	}		
+	}
+
+	// Search employees by first name, last name or email
+	@GetMapping("/employees/search")
+	public List<Employee> searchEmployees(@RequestParam("keyword") String keyword) {
+		return employeeRepository
+				.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrEmailIdContainingIgnoreCase(
+						keyword, keyword, keyword);
+	}
 	
 	// create employee rest api
 	@PostMapping("/employees")

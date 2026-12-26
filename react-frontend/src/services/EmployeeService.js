@@ -23,6 +23,13 @@ class EmployeeService {
     deleteEmployee(employeeId){
         return axios.delete(EMPLOYEE_API_BASE_URL + '/' + employeeId);
     }
+searchEmployees(keyword){
+    return axios.get(EMPLOYEE_API_BASE_URL + '/search', {
+        params: {
+            keyword: keyword
+        }
+    });
+}
 }
 
 export default new EmployeeService()
