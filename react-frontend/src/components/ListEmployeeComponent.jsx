@@ -6,11 +6,14 @@ class ListEmployeeComponent extends Component {
         super(props)
 
         this.state = {
-                employees: []
+                employees: [],
+                searchKeyword: ''
         }
         this.addEmployee = this.addEmployee.bind(this);
         this.editEmployee = this.editEmployee.bind(this);
         this.deleteEmployee = this.deleteEmployee.bind(this);
+        this.searchEmployees = this.searchEmployees.bind(this);
+        this.handleSearchChange = this.handleSearchChange.bind(this);
     }
 
     deleteEmployee(id){
@@ -34,6 +37,22 @@ class ListEmployeeComponent extends Component {
     addEmployee(){
         this.props.history.push('/add-employee/_add');
     }
+    handleSearchChange(event) {
+    this.setState({ searchKeyword: event.target.value });
+}
+
+searchEmployees() {
+    const keyword = this.state.searchKeyword.trim();
+
+    if (keyword === '') {
+        this.componentDidMount();
+        return;
+    }
+
+    EmployeeService.searchEmployees(keyword).then((res) => {
+        this.setState({ employees: res.data });
+    });
+}
 
     render() {
         return (
@@ -72,12 +91,35 @@ class ListEmployeeComponent extends Component {
                                 }
                             </tbody>
                         </table>
+                              <br />
 
+<div className="row">
+    <div className="col-md-6">
+        <input
+            type="text"
+            placeholder="Search by Name or Email"
+            className="form-control"
+            value={this.state.searchKeyword}
+            onChange={this.handleSearchChange}
+        />
+    </div>
+
+    <div className="col-md-2">
+        <button
+            className="btn btn-success"
+            onClick={this.searchEmployees}
+        >
+            Search
+        </button>
+    </div>
+</div>
+<br /> 
                  </div>
 
             </div>
         )
     }
+
 }
 
 export default ListEmployeeComponent
