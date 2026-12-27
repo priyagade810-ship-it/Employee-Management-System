@@ -10,7 +10,8 @@ class CreateEmployeeComponent extends Component {
             id: this.props.match.params.id,
             firstName: '',
             lastName: '',
-            emailId: ''
+            emailId: '',
+            errors: {}
         }
         this.changeFirstNameHandler = this.changeFirstNameHandler.bind(this);
         this.changeLastNameHandler = this.changeLastNameHandler.bind(this);
@@ -33,8 +34,32 @@ class CreateEmployeeComponent extends Component {
             });
         }        
     }
+    validateForm() {
+    let errors = {};
+
+    if (!this.state.firstName.trim()) {
+        errors.firstName = "First Name is required";
+    }
+
+    if (!this.state.lastName.trim()) {
+        errors.lastName = "Last Name is required";
+    }
+
+    if (!this.state.emailId.trim()) {
+        errors.emailId = "Email is required";
+    } else if (!/\S+@\S+\.\S+/.test(this.state.emailId)) {
+        errors.emailId = "Email is invalid";
+    }
+
+    this.setState({ errors });
+
+    return Object.keys(errors).length === 0;
+}
     saveOrUpdateEmployee = (e) => {
         e.preventDefault();
+        if (!this.validateForm()) {
+    return;
+}
         let employee = {firstName: this.state.firstName, lastName: this.state.lastName, emailId: this.state.emailId};
         console.log('employee => ' + JSON.stringify(employee));
 
@@ -85,20 +110,41 @@ class CreateEmployeeComponent extends Component {
                                 }
                                 <div className = "card-body">
                                     <form>
-                                        <div className = "form-group">
-                                            <label> First Name: </label>
-                                            <input placeholder="First Name" name="firstName" className="form-control" 
-                                                value={this.state.firstName} onChange={this.changeFirstNameHandler}/>
-                                        </div>
+                                        <div className="form-group">
+    <label> First Name: </label>
+    <input
+        placeholder="First Name"
+        name="firstName"
+        className="form-control"
+        value={this.state.firstName}
+        onChange={this.changeFirstNameHandler}
+    />
+
+    {this.state.errors.firstName && (
+        <div className="text-danger">
+            {this.state.errors.firstName}
+        </div>
+    )}
+</div>
                                         <div className = "form-group">
                                             <label> Last Name: </label>
                                             <input placeholder="Last Name" name="lastName" className="form-control" 
                                                 value={this.state.lastName} onChange={this.changeLastNameHandler}/>
+                                                {this.state.errors.lastName && (
+                                             <div className="text-danger">
+                                              {this.state.errors.lastName}
+                                                 </div>
+                                                    )}
                                         </div>
                                         <div className = "form-group">
                                             <label> Email Id: </label>
                                             <input placeholder="Email Address" name="emailId" className="form-control" 
                                                 value={this.state.emailId} onChange={this.changeEmailHandler}/>
+                                                {this.state.errors.emailId && (
+                                                    <div className="text-danger">
+                                                {this.state.errors.emailId}
+                                            </div>
+                                            )}
                                         </div>
 
                                         <button className="btn btn-success" onClick={this.saveOrUpdateEmployee}>Save</button>
